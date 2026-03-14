@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleHub · React eCommerce (like Myntra)</title>
+    <!-- Font Awesome 5 (free) for icons -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <!-- Google Fonts: clean sans-serif -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        /* ---------- RESET & GLOBAL (mobile-first) ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: #f5f5f6;
+            color: #1e1e1e;
+            line-height: 1.4;
+        }
+
+        /* ---------- REACT ROOT & CONTAINER ---------- */
+        #root {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ---------- HEADER (Myntra-like clean bar) ---------- */
+        .app-header {
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            padding: 0.7rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.8rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 600;
+            font-size: 1.6rem;
+            letter-spacing: -0.5px;
+            color: #e03a6e;
+        }
+        .logo-area i {
+            font-size: 1.8rem;
+            color: #e03a6e;
+        }
+
+        .search-bar {
+            flex: 1 1 240px;
+            max-width: 360px;
+            background: #f5f5f6;
+            border-radius: 30px;
+            padding: 0.45rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #ebebec;
+        }
+        .search-bar i {
+            color: #999;
+            font-size: 0.9rem;
+        }
+        .search-bar input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            outline: none;
+            font-size: 0.95rem;
+        }
+        .search-bar input::placeholder {
+            color: #b0b0b0;
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            font-size: 1.2rem;
+            color: #282c3f;
+        }
+        .header-icons span {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: default;
+        }
+        .header-icons i {
+            font-size: 1.1rem;
+            margin-bottom: 2px;
+        }
+        .cart-badge {
+            background: #e03a6e;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            margin-left: 4px;
+            vertical-align: top;
+        }
+
+        /* ---------- HERO BANNER (simple) ---------- */
+        .hero-banner {
+            background: linear-gradient(145deg, #fceaea, #fff1f1);
+            margin: 0.8rem 1rem;
+            padding: 1.2rem 1rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border: 1px solid #ffe1e1;
+        }
+        .hero-text h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #e03a6e;
+        }
+        .hero-text p {
+            font-size: 0.9rem;
+            color: #3e4152;
+        }
+        .hero-btn {
+            background: #e03a6e;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.8rem;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: default;
+            box-shadow: 0 4px 12px rgba(224, 58, 110, 0.2);
+        }
+
+        /* ---------- PRODUCT SECTION (reusable listing) ---------- */
+        .product-section {
+            padding: 0.8rem 1rem 1.5rem;
+        }
+        .section-title {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .section-title h3 {
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: #1e1e1e;
+        }
+        .section-title span {
+            font-size: 0.85rem;
+            color: #e03a6e;
+            font-weight: 500;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        @media (min-width: 600px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (min-width: 900px) {
+            .product-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* product card (reusable component) */
+        .product-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            transition: transform 0.1s ease, box-shadow 0.2s;
+            border: 1px solid #f3f3f3;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .product-image {
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 0.5rem;
+            border-bottom: 1px solid #efefef;
+            height: 160px;
+        }
+        .product-image img {
+            max-width: 100%;
+            max-height: 140px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .product-details {
+            padding: 0.8rem 0.8rem 1rem;
+            flex: 1;
+        }
+        .product-brand {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #282c3f;
+        }
+        .product-name {
+            font-size: 0.85rem;
+            color: #535766;
+            margin: 0.2rem 0 0.4rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .product-price {
+            font-weight: 700;
+            color: #282c3f;
+            font-size: 1rem;
+        }
+        .product-price small {
+            font-weight: 400;
+            font-size: 0.75rem;
+            color: #8f8f8f;
+            text-decoration: line-through;
+            margin-left: 6px;
+        }
+        .product-offer {
+            color: #ff905a;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        .add-cart-btn {
+            background: white;
+            border: 1.5px solid #e03a6e;
+            color: #e03a6e;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.5rem 0;
+            margin: 0 0.8rem 0.8rem 0.8rem;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: 0.2s;
+            cursor: default;
+        }
+        .add-cart-btn i {
+            font-size: 0.9rem;
+        }
+        .add-cart-btn.in-cart {
+            background: #e03a6e;
+            color: white;
+            border-color: #e03a6e;
+        }
+
+        /* ---------- CART SIDEBAR (reusable cart feature) ---------- */
+        .cart-panel {
+            background: white;
+            border-radius: 24px 24px 0 0;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+            padding: 1.2rem 1.2rem 1.5rem;
+            margin: 1rem 1rem 0.8rem;
+            border: 1px solid #f0f0f0;
+        }
+        .cart-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 0.7rem;
+            margin-bottom: 0.8rem;
+        }
+        .cart-header i {
+            color: #e03a6e;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .cart-item-img {
+            width: 50px;
+            height: 50px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cart-item-img img {
+            max-width: 40px;
+            max-height: 40px;
+        }
+        .cart-item-details {
+            flex: 1;
+        }
+        .cart-item-brand {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .cart-item-name {
+            font-size: 0.75rem;
+            color: #777;
+        }
+        .cart-item-price {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .cart-item-remove {
+            color: #b0b0b0;
+            font-size: 1rem;
+            padding: 0 5px;
+            cursor: default;
+        }
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            padding-top: 0.8rem;
+            margin-top: 0.2rem;
+        }
+        .checkout-btn {
+            background: #e03a6e;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-top: 1rem;
+            cursor: default;
+            text-align: center;
+        }
+
+        /* ---------- FOOTER ---------- */
+        .app-footer {
+            background: white;
+            border-top: 1px solid #efefef;
+            padding: 1.2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #7e818c;
+            margin-top: auto;
+        }
+
+        /* misc */
+        .empty-cart {
+            text-align: center;
+            color: #aaa;
+            padding: 1.2rem 0;
+            font-size: 0.9rem;
+        }
+        i { pointer-events: none; } /* icons are decorative */
+    </style>
+</head>
+<body>
+    <div id="root">
+        <!-- React-like rendered UI (static but interactive via state simulation) 
+             we simulate component behaviour with a plain JS "mini react" for demo -->
+    </div>
+
+    <script>
+        (function() {
+            // ---------- MOCK REST API (dynamic product data) WITH SPECIFIC BLAZER IMAGE FOR H&M ----------
+            const API_PRODUCTS = [
+                { 
+                    id: 1, 
+                    brand: 'H&M', 
+                    name: 'Slim Fit Men Blazer', 
+                    price: 3999, 
+                    original: 5999, 
+                    offer: '33% off', 
+                    // High-quality blazer image (specific requested)
+                    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=300&h=300&fit=crop&auto=format' 
+                },
+                { 
+                    id: 2, 
+                    brand: 'Roadster', 
+                    name: 'Men Printed T-shirt', 
+                    price: 699, 
+                    original: 1399, 
+                    offer: '50% off', 
+                    image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=300&h=300&fit=crop&auto=format' 
+                },
+                { 
+                    id: 3, 
+                    brand: 'Mast & Harbour', 
+                    name: 'Slim Jeans', 
+                    price: 1899, 
+                    original: 2799, 
+                    offer: '32% off', 
+                    image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=300&h=300&fit=crop&auto=format' 
+                },
+                { 
+                    id: 4, 
+                    brand: 'Nike', 
+                    name: 'Court Legacy Sneakers', 
+                    price: 4995, 
+                    original: 6995, 
+                    offer: '28% off', 
+                    image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=300&h=300&fit=crop&auto=format' 
+                },
+                { 
+                    id: 5, 
+                    brand: 'Puma', 
+                    name: 'Training Hoodie', 
+                    price: 2599, 
+                    original: 3999, 
+                    offer: '35% off', 
+                    image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=300&h=300&fit=crop&auto=format' 
+                },
+                { 
+                    id: 6, 
+                    brand: 'Zara', 
+                    name: 'Tailored Trousers', 
+                    price: 3290, 
+                    original: 4590, 
+                    offer: '28% off', 
+                    image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=300&h=300&fit=crop&auto=format' 
+                },
+                { 
+                    id: 7, 
+                    brand: 'Mango', 
+                    name: 'Linen Shirt', 
+                    price: 2199, 
+                    original: 3299, 
+                    offer: '33% off', 
+                    image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=300&h=300&fit=crop&auto=format' 
+                },
+                { 
+                    id: 8, 
+                    brand: 'Adidas', 
+                    name: 'Ultraboost 22', 
+                    price: 11999, 
+                    original: 15999, 
+                    offer: '25% off', 
+                    image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=300&h=300&fit=crop&auto=format' 
+                },
+            ];
+
+            // initial cart items (empty to show dynamic add/remove)
+            let cartItems = [];
+
+            // ---------- Helper to render the entire UI (React-like one-way) ----------
+            function renderApp() {
+                const root = document.getElementById('root');
+                if (!root) return;
+
+                // ----- HEADER (with cart count) -----
+                const cartCount = cartItems.reduce((acc, item) => acc + (item.quantity || 1), 0);
+                const header = document.createElement('header');
+                header.className = 'app-header';
+                header.innerHTML = `
+                    <div class="logo-area">
+                        <i class="fas fa-tshirt"></i> StyleHub
+                    </div>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search for brands, products...">
+                    </div>
+                    <div class="header-icons">
+                        <span><i class="far fa-heart"></i>Wishlist</span>
+                        <span><i class="far fa-user"></i>Profile</span>
+                        <span>
+                            <i class="fas fa-shopping-bag"></i>
+                            Bag
+                            <span class="cart-badge" style="${cartCount === 0 ? 'display:none;' : ''}">${cartCount}</span>
+                        </span>
+                    </div>
+                `;
+
+                // ----- HERO BANNER -----
+                const hero = document.createElement('div');
+                hero.className = 'hero-banner';
+                hero.innerHTML = `
+                    <div class="hero-text">
+                        <h2>FLAT 50% OFF</h2>
+                        <p>on styles from H&M, Roadster & more</p>
+                    </div>
+                    <div class="hero-btn">Shop now</div>
+                `;
+
+                // ----- PRODUCT SECTION (reusable product listing) -----
+                const productSection = document.createElement('section');
+                productSection.className = 'product-section';
+                productSection.innerHTML = `
+                    <div class="section-title">
+                        <h3>Trending now</h3>
+                        <span>View all <i class="fas fa-chevron-right" style="font-size:0.7rem;"></i></span>
+                    </div>
+                    <div class="product-grid" id="productGrid"></div>
+                `;
+
+                // ----- CART PANEL (reusable cart feature) -----
+                const cartPanel = document.createElement('div');
+                cartPanel.className = 'cart-panel';
+                cartPanel.id = 'cartPanel';
+
+                // helper to build cart items html
+                function renderCartItems() {
+                    if (cartItems.length === 0) {
+                        return `<div class="empty-cart"><i class="fas fa-shopping-bag" style="opacity:0.4; font-size:2rem; display:block; margin-bottom:0.5rem;"></i>Your bag is empty</div>`;
+                    }
+                    let itemsHtml = '';
+                    let total = 0;
+                    cartItems.forEach(item => {
+                        total += item.price * (item.quantity || 1);
+                        itemsHtml += `
+                            <div class="cart-item" data-product-id="${item.id}">
+                                <div class="cart-item-img"><img src="${item.image}" alt="${item.brand}" loading="lazy"></div>
+                                <div class="cart-item-details">
+                                    <div class="cart-item-brand">${item.brand}</div>
+                                    <div class="cart-item-name">${item.name}</div>
+                                    <div class="cart-item-price">₹${item.price}</div>
+                                </div>
+                                <div class="cart-item-remove" data-remove-id="${item.id}"><i class="fas fa-times"></i></div>
+                            </div>
+                        `;
+                    });
+                    return itemsHtml + `<div class="cart-total"><span>Total</span><span>₹${total}</span></div>`;
+                }
+
+                cartPanel.innerHTML = `
+                    <div class="cart-header">
+                        <i class="fas fa-shopping-bag"></i> Your Bag (${cartItems.length})
+                    </div>
+                    <div id="cartItemsContainer">
+                        ${renderCartItems()}
+                    </div>
+                    <div class="checkout-btn">Place Order</div>
+                `;
+
+                // ----- FOOTER -----
+                const footer = document.createElement('footer');
+                footer.className = 'app-footer';
+                footer.innerHTML = `© 2025 StyleHub · All rights reserved. E-commerce demo like Myntra.`;
+
+                // assemble root (clear and rebuild)
+                root.innerHTML = '';
+                root.appendChild(header);
+                root.appendChild(hero);
+                root.appendChild(productSection);
+                root.appendChild(cartPanel);
+                root.appendChild(footer);
+
+                // ----- fill product grid (REST API integration simulation) -----
+                const grid = document.getElementById('productGrid');
+                if (grid) {
+                    API_PRODUCTS.forEach(product => {
+                        const card = document.createElement('div');
+                        card.className = 'product-card';
+                        const inCart = cartItems.some(item => item.id === product.id);
+                        card.innerHTML = `
+                            <div class="product-image">
+                                <img src="${product.image}" alt="${product.name}" loading="lazy">
+                            </div>
+                            <div class="product-details">
+                                <div class="product-brand">${product.brand}</div>
+                                <div class="product-name">${product.name}</div>
+                                <div class="product-price">₹${product.price} <small>₹${product.original}</small> <span class="product-offer">${product.offer}</span></div>
+                            </div>
+                            <div class="add-cart-btn ${inCart ? 'in-cart' : ''}" data-product-id="${product.id}">
+                                <i class="fas ${inCart ? 'fa-check' : 'fa-shopping-bag'}"></i> ${inCart ? 'Added' : 'Add to bag'}
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                }
+
+                // ----- attach event handlers (ADD / REMOVE cart via delegation) -----
+                // add to cart (from product cards)
+                root.querySelectorAll('.add-cart-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const productId = parseInt(btn.dataset.productId);
+                        const product = API_PRODUCTS.find(p => p.id === productId);
+                        if (!product) return;
+
+                        // check if already in cart
+                        const existing = cartItems.find(item => item.id === productId);
+                        if (!existing) {
+                            // add new item (quantity 1)
+                            cartItems.push({ 
+                                id: product.id, 
+                                brand: product.brand, 
+                                name: product.name, 
+                                price: product.price, 
+                                image: product.image,
+                                quantity: 1 
+                            });
+                        } else {
+                            // if already in cart: remove (toggle for demo) or we could increase quantity, but for simplicity: remove
+                            cartItems = cartItems.filter(item => item.id !== productId);
+                        }
+                        // re-render whole app to reflect changes (one-way flow)
+                        renderApp();
+                    });
+                });
+
+                // remove from cart (using cart item remove icon)
+                const cartContainer = document.getElementById('cartItemsContainer');
+                if (cartContainer) {
+                    cartContainer.querySelectorAll('.cart-item-remove').forEach(removeBtn => {
+                        removeBtn.addEventListener('click', (e) => {
+                            const id = parseInt(removeBtn.dataset.removeId);
+                            if (id) {
+                                cartItems = cartItems.filter(item => item.id !== id);
+                                renderApp();
+                            }
+                        });
+                    });
+                }
+            }
+
+            // initial render
+            renderApp();
+
+            // optional: simulate API refresh by "dynamic product data" – products are static but via mock API constant.
+            // cart is dynamic, and re-rendering demonstrates state changes.
+
+        })();
+    </script>
+    <!-- 
+        React concepts demonstrated: 
+        - reusable product card component (in grid)
+        - cart feature with dynamic badge & removal
+        - mobile-first CSS (grid adapts, tap targets)
+        - REST mock data integration (with specific blazer image for H&M as requested)
+        - clean Myntra-like UI with pink accents
+    -->
+</body>
+</html>
